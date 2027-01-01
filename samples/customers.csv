@@ -1,0 +1,8 @@
+Cust No,Full Name,E-mail Address,Mobile,Joined On,Package,Notes
+C-001,Asha Rao,asha@example.com,+91 98765 43210,15/03/2025,Pro,VIP
+C-002,Ravi Shah,ravi@example.com,9876501234,2025-04-02,basic,
+C-003,Meera Iyer,meera(at)example.com,98765 11111,01/05/2025,Pro,
+C-004,,john@example.com,9876522222,12/06/2025,Basic,
+C-002,Ravi Shah,ravi@example.com,9876501234,2025-04-02,basic,repeat row
+C-005,Lena Paul,LENA@EXAMPLE.COM,9876533333,31/02/2025,Gold,
+C-006,Omar Khan,omar@example.com,9876544444,20/07/2025,Enterprise,
