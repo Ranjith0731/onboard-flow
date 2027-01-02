@@ -1,0 +1,35 @@
+# Starts the whole app: docker compose up --build   then open http://localhost:8080
+services:
+  api:
+    build: .
+    environment:
+      ONBOARDFLOW_RUNS_DB: /data/runs.db
+      ONBOARDFLOW_TARGET_URL: http://target:8001
+    volumes:
+      - data:/data
+    depends_on:
+      - target
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:8080:80"  # reachable from this computer only, because of the demo accounts
+    depends_on:
+      api:
+        condition: service_healthy
+
+  target:
+    build: .
+    command: ["uvicorn", "onboardflow.demo_target:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      ONBOARDFLOW_TARGET_DB: /data/target.db
+    volumes:
+      - target-data:/data
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      disable: true
+
+volumes:
+  data:
+  target-data:

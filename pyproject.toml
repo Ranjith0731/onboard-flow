@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "pytest-cov", "mypy", "ruff"]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -34,6 +34,19 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.mypy]
+packages = ["onboardflow"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["onboardflow"]
+# Start-up and command line files are exercised by the Docker job in CI.
+omit = ["*/main.py", "*/create_user.py", "*/llm.py"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
