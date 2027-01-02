@@ -3,8 +3,12 @@
 ## Unreleased
 
 ### Added
+- Change your password, or reset a forgotten one with a one-time code from an administrator
 - CI job that runs the checks and starts the API on Windows, with Python 3.12 and Node 26
 - `WEB_PORT` setting for computers where port 8080 is not available, and Windows tips in the README
+
+### Fixed
+- A restart no longer resets a changed demo account password
 
 ### Removed
 - The generated `.coverage` file, which was committed by mistake
