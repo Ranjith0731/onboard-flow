@@ -5,13 +5,27 @@ import sqlite3
 import httpx
 from langgraph.checkpoint.sqlite import SqliteSaver
 
+from .adapters.accounts import SqliteAccounts
 from .adapters.database import Database
 from .adapters.http_target import HttpTarget
 from .adapters.work_queue import SqliteWorkQueue
+from .application.auth import Auth
 from .application.graph import build_graph
 from .application.onboarding import Onboarding
 from .config import Settings
 from .ports import TargetSystem
+
+ROLES = ("operator",)
+DEMO_PASSWORD = "demo-pass-123"  # for local demos only; set ONBOARDFLOW_DEMO_USERS=0 to turn them off
+DEMO_USERS = (("operator@example.com", "operator"),)
+
+
+def build_auth(settings: Settings) -> Auth:
+    auth = Auth(SqliteAccounts(Database(settings.runs_db)))
+    if settings.demo_users:
+        for email, role in DEMO_USERS:
+            auth.register(email, DEMO_PASSWORD, role)
+    return auth
 
 
 def build_onboarding(settings: Settings | None = None, target: TargetSystem | None = None) -> Onboarding:
