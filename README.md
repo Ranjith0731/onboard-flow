@@ -132,4 +132,11 @@ cd web && npm test && npm run build
 - There is no password reset and no HTTPS. Files are limited to 5 MB.
 - The column matching uses fixed rules, not a language model.
 
+## Project documents
+
+- [Requirements](docs/REQUIREMENTS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [How to contribute](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+
 Built with the help of an AI coding assistant. MIT license.
