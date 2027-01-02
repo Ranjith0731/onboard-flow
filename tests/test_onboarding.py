@@ -9,7 +9,7 @@ from onboardflow.adapters.database import Database
 from onboardflow.adapters.http_target import HttpTarget
 from onboardflow.api.app import create_app
 from onboardflow.config import Settings
-from onboardflow.container import build_onboarding
+from onboardflow.container import DEMO_PASSWORD, build_auth, build_onboarding
 from onboardflow.demo_target import create_target
 from onboardflow.domain.sheet import read_csv
 from onboardflow.errors import NotWaiting, UpstreamError
@@ -133,8 +133,18 @@ def test_unusable_files_are_refused(text):
         read_csv(text)
 
 
+def client_for(email: str | None = None, app=None):
+    client = TestClient(app)
+    if email:
+        token = client.post("/auth/login", json={"email": email, "password": DEMO_PASSWORD}).json()["token"]
+        client.headers["authorization"] = f"Bearer {token}"
+    return client
+
+
 def test_api(target):
-    client = TestClient(create_app(flow_for(target)))
+    app = create_app(flow_for(target), build_auth(Settings(demo_users=True)))
+    assert client_for(app=app).get("/imports").status_code == 401
+    client = client_for("operator@example.com", app)
     run = client.post("/imports", content=SAMPLE).json()
     assert client.get("/imports").json()[0]["rows"] == 7
     assert client.get(f"/imports/{run['id']}").json()["suggestion"] == run["suggestion"]

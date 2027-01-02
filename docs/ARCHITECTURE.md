@@ -23,6 +23,13 @@ the interfaces in `ports.py`.
 2. `GET /imports/{id}` returns the same review after a page reload.
 3. `POST /imports/{id}/mapping` claims the import, cleans the rows and loads them.
 
+## Sign-in and roles
+
+- Passwords are stored as salted `scrypt` hashes.
+- A session is a random token that lasts 8 hours. Only its hash is stored, and signing out deletes it.
+- Five wrong passwords lock that email for 15 minutes. The trade-off: someone can lock another person out on purpose.
+- The server checks the role on every protected endpoint. The web app only hides what you cannot use.
+
 ## Design decisions
 
 | Problem | Decision | Trade-off |
@@ -40,4 +47,4 @@ the interfaces in `ports.py`.
 | Large files | Store the file in object storage, keep only its key in the run, and load in batches on a worker |
 | Several target systems | Add one `TargetSystem` adapter and field list per system |
 | More than one API server | Move runs and queue to PostgreSQL |
-| Real users | Add sign-in and record who confirmed each import |
+| Real users | Single sign-on, password reset and HTTPS |

@@ -38,9 +38,23 @@ npm run dev
 
 Open http://localhost:5173.
 
+## Sign in
+
+The demo accounts all use the password `demo-pass-123`.
+
+| Email | Can |
+|---|---|
+| operator@example.com | Upload and load customer files |
+
+These accounts are for your own computer only. Anywhere else, set `ONBOARDFLOW_DEMO_USERS=0` before the first start and create real accounts:
+
+```bash
+python -m onboardflow.create_user you@company.com operator
+```
+
 ## Try it in two minutes
 
-1. Choose the file `samples/customers.csv`.
+1. Sign in as `operator@example.com`, then choose the file `samples/customers.csv`.
 2. Check the suggested columns and press **Load into target**.
 3. You should see **3 created** and **4 rejected**, with the reason for each row: a bad email, a missing name, a repeated ID, and an impossible date with an unknown plan.
 4. See what arrived at http://localhost:8001/customers.
@@ -74,13 +88,18 @@ Open http://localhost:5173.
 
 ## Use the API directly
 
-With the backend running, interactive API pages are at http://localhost:8000/docs. Or use `curl` (macOS or Linux):
+With the backend running, interactive API pages are at http://localhost:8000/docs. Or use `curl` (macOS or Linux). First sign in and keep the token:
 
 ```bash
-curl localhost:8000/imports --data-binary @samples/customers.csv
+TOKEN=$(curl -s localhost:8000/auth/login -H 'content-type: application/json' \
+  -d '{"email": "operator@example.com", "password": "demo-pass-123"}' | python -c 'import sys,json;print(json.load(sys.stdin)["token"])')
+```
+
+```bash
+curl localhost:8000/imports -H "authorization: Bearer $TOKEN" --data-binary @samples/customers.csv
 
 # replace <id> with the id from the reply
-curl localhost:8000/imports/<id>/mapping -H 'content-type: application/json' -d '{
+curl localhost:8000/imports/<id>/mapping -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{
   "customer_id": "Cust No", "name": "Full Name", "email": "E-mail Address",
   "phone": "Mobile", "signup_date": "Joined On", "plan": "Package"}'
 ```
@@ -97,7 +116,7 @@ cd web && npm test && npm run build
 
 - Dates like 02/04/2025 are read day first.
 - The target system is a demo with one fixed set of customer fields.
-- There is no login, and files are limited to 5 MB.
+- There is no password reset and no HTTPS. Files are limited to 5 MB.
 - The column matching uses fixed rules, not a language model.
 
 Built with the help of an AI coding assistant. MIT license.
