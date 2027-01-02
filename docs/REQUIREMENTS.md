@@ -16,6 +16,8 @@ Each story is proven by an automated test.
 | 4 | Operator | Load the same file again without duplicates | `test_loading_the_same_file_twice_makes_no_duplicates` |
 | 5 | Operator | Finish a load after the target system was down | `test_a_failed_load_can_be_finished_later` |
 | 6 | Business | Keep waiting imports through a restart | `test_waiting_import_survives_a_restart` |
+| 7 | User | Change my password, which signs me out everywhere | `test_changing_a_password_ends_every_session` |
+| 8 | User | Get back in after forgetting my password, with a code that works once | `test_a_reset_code_works_once_even_when_locked_out` |
 
 ## Quality needs
 

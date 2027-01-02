@@ -25,7 +25,7 @@ def build_auth(settings: Settings) -> Auth:
     auth = Auth(SqliteAccounts(Database(settings.runs_db)))
     if settings.demo_users:
         for email, role in DEMO_USERS:
-            auth.register(email, DEMO_PASSWORD, role)
+            auth.register_if_missing(email, DEMO_PASSWORD, role)
     return auth
 
 

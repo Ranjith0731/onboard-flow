@@ -1,4 +1,4 @@
-"""Login endpoints, and the checks that protect the other endpoints."""
+"""Login and password endpoints, and the checks that protect the other endpoints."""
 
 from collections.abc import Callable
 
@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-from ..application.auth import Auth, BadCredentials, TooManyAttempts
+from ..application.auth import Auth, BadCredentials, PasswordRejected, TooManyAttempts
 from ..domain.users import User
 
 bearer = HTTPBearer(auto_error=False)
@@ -16,6 +16,17 @@ bearer = HTTPBearer(auto_error=False)
 class Login(BaseModel):
     email: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=1, max_length=200)
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=1, max_length=200)
+
+
+class PasswordReset(BaseModel):
+    email: str = Field(min_length=3, max_length=200)
+    code: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=1, max_length=200)
 
 
 def add_auth(app: FastAPI, auth: Auth) -> Callable[..., Callable[..., User]]:
@@ -52,7 +63,22 @@ def add_auth(app: FastAPI, auth: Auth) -> Callable[..., Callable[..., User]]:
             auth.logout(credentials.credentials)
         return {"status": "signed out"}
 
+    @router.post("/password")
+    def change_password(body: PasswordChange, user: User = Depends(current_user)) -> dict:
+        auth.change_password(user.email, body.current_password, body.new_password)
+        return {"status": "password changed"}
+
+    @router.post("/reset")
+    def reset_password(body: PasswordReset) -> dict:
+        auth.reset_password(body.email, body.code, body.new_password)
+        return {"status": "password changed"}
+
     app.include_router(router)
+
+    # 400, not 401: the web app treats 401 as "you are signed out".
+    @app.exception_handler(PasswordRejected)
+    def password_rejected(_, error):
+        return JSONResponse({"detail": str(error)}, status_code=400)
 
     @app.exception_handler(BadCredentials)
     def bad_credentials(_, error):

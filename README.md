@@ -79,6 +79,19 @@ These accounts are for your own computer only. Anywhere else, set `ONBOARDFLOW_D
 python -m onboardflow.create_user you@company.com operator
 ```
 
+## Passwords
+
+- **Change it:** sign in and press **Change password**.
+- **Forgot it:** an administrator makes a one-time code, which works for 30 minutes. With Docker running, open a second terminal in the project folder:
+
+  ```bash
+  docker compose exec api python -m onboardflow.reset_password operator@example.com
+  ```
+
+  Without Docker, run `python -m onboardflow.reset_password operator@example.com` with `.venv` active. Then press **Forgot password?** on the sign-in screen and enter the code.
+
+Either way, that user is signed out everywhere.
+
 ## Try it in two minutes
 
 1. Sign in as `operator@example.com`, then choose the file `samples/customers.csv`.
@@ -144,7 +157,7 @@ cd web && npm test && npm run build
 
 - Dates like 02/04/2025 are read day first.
 - The target system is a demo with one fixed set of customer fields.
-- There is no password reset and no HTTPS. Files are limited to 5 MB.
+- There is no HTTPS, and reset codes are handed over by an administrator, not emailed. Files are limited to 5 MB.
 - The column matching uses fixed rules, not a language model.
 
 ## Project documents
