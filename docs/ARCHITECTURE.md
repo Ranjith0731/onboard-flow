@@ -2,16 +2,7 @@
 
 ## Layers
 
-```mermaid
-flowchart TB
-  W[React web app] --> A[api: HTTP only]
-  A --> U[application: Onboarding, workflow]
-  U --> D[domain: fields, mapping, CSV]
-  U --> P[ports: TargetSystem, WorkQueue]
-  X[adapters: HTTP target, SQLite] --> P
-  C[container: connects everything] -.-> U
-  C -.-> X
-```
+![Layers of the application](images/architecture.svg)
 
 Dependencies point inward. `domain` is pure Python, and `application` knows the adapters only through
 the interfaces in `ports.py`.
