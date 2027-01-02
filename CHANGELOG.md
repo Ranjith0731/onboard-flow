@@ -9,6 +9,6 @@
 - Type checks, a coverage gate and Docker Compose
 - Requirements, architecture and contribution documents
 
-## 0.1.0 - 2027-01-01
+## 0.1.0 - 2027-01-02
 
 - First working version of OnboardFlow
