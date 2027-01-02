@@ -4,6 +4,10 @@ Moves a customer's messy spreadsheet into a new system. It suggests which column
 
 [![CI](https://github.com/Ranjith0731/onboard-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/Ranjith0731/onboard-flow/actions/workflows/ci.yml)
 
+## Architecture
+
+Layered backend (domain, ports, application, adapters, api) and a React and TypeScript web app. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## How it works
 
 ```mermaid
@@ -28,8 +32,14 @@ Needs Python 3.11 or newer.
 ```bash
 git clone https://github.com/Ranjith0731/onboard-flow && cd onboard-flow
 pip install -e ".[dev]"
-ONBOARDFLOW_TARGET=1 uvicorn onboardflow.target:app --port 8001 &   # demo target system
-uvicorn onboardflow.api:app
+uvicorn onboardflow.demo_target:app --port 8001 &   # demo target system
+uvicorn onboardflow.main:app
+```
+
+The web app (needs Node 22), in a second terminal:
+
+```bash
+cd web && npm ci && npm run dev    # http://localhost:5173
 ```
 
 ```bash

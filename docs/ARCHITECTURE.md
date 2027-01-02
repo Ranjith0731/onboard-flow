@@ -1,0 +1,52 @@
+# Architecture
+
+## Layers
+
+```mermaid
+flowchart TB
+  W[React web app] --> A[api: HTTP only]
+  A --> U[application: Onboarding, workflow]
+  U --> D[domain: fields, mapping, CSV]
+  U --> P[ports: TargetSystem, WorkQueue]
+  X[adapters: HTTP target, SQLite] --> P
+  C[container: connects everything] -.-> U
+  C -.-> X
+```
+
+Dependencies point inward. `domain` is pure Python, and `application` knows the adapters only through
+the interfaces in `ports.py`.
+
+## SOLID, and where to see it
+
+| Principle | Where |
+|---|---|
+| Single responsibility | `read_csv` parses, `mapping` suggests and converts, `HttpTarget` sends, `api` only speaks HTTP |
+| Open/closed | A new field is one entry in `FIELDS`; the workflow and web form pick it up |
+| Liskov substitution | Any `TargetSystem` works, including the fake network in the tests |
+| Interface segregation | `TargetSystem` has one method |
+| Dependency inversion | `container.py` chooses real classes; the web app receives its API as a prop |
+
+## Request flow
+
+1. `POST /imports` parses the file, suggests a mapping and pauses for a person.
+2. `GET /imports/{id}` returns the same review after a page reload.
+3. `POST /imports/{id}/mapping` claims the import, cleans the rows and loads them.
+
+## Design decisions
+
+| Problem | Decision | Trade-off |
+|---|---|---|
+| Two people confirm the same import | The queue claims it with one conditional `UPDATE` | The loser gets a 409 |
+| The process dies while loading | The claim expires after 60 seconds | A very long load needs a longer lease or a heartbeat |
+| The network drops | Three attempts with growing pauses | Slower failure |
+| The target stays down | The import goes back to the queue and resumes at the load step | The confirmed mapping cannot be changed then |
+| The same data is sent twice | `PUT` with the customer's own ID | The target must support it |
+
+## Growing it
+
+| When | Change |
+|---|---|
+| Large files | Store the file in object storage, keep only its key in the run, and load in batches on a worker |
+| Several target systems | Add one `TargetSystem` adapter and field list per system |
+| More than one API server | Move runs and queue to PostgreSQL |
+| Real users | Add sign-in and record who confirmed each import |

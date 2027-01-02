@@ -2,11 +2,11 @@
 
 from typing import TypedDict
 
-import httpx
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import RetryPolicy, interrupt
+from langgraph.types import interrupt
 
-from .mapping import check_mapping, convert, suggest
+from ..domain.mapping import check_mapping, convert, suggest
+from ..ports import TargetSystem
 
 
 class State(TypedDict, total=False):
@@ -49,23 +49,19 @@ def clean(state: State) -> State:
     return {"records": records, "rejected": rejected}
 
 
-def build_graph(target: httpx.Client, checkpointer):
+def build_graph(target: TargetSystem, checkpointer):
     def load(state: State) -> State:
         created = 0
         for record in state["records"]:
             body = {k: v for k, v in record.items() if k != "customer_id"}
-            response = target.put(f"/customers/{record['customer_id']}", json=body)
-            response.raise_for_status()
-            created += response.json()["created"]
+            created += target.upsert(record["customer_id"], body)
         return {"created": created, "updated": len(state["records"]) - created}
 
     graph = StateGraph(State)
     graph.add_node("propose", propose)
     graph.add_node("review", review)
     graph.add_node("clean", clean)
-    # Loading again after a dropped connection is safe, because the target updates by customer ID.
-    graph.add_node("load", load, retry_policy=RetryPolicy(max_attempts=3, initial_interval=0.2,
-                                                          retry_on=httpx.TransportError))
+    graph.add_node("load", load)
     for start, end in ((START, "propose"), ("propose", "review"), ("review", "clean"), ("clean", "load"),
                        ("load", END)):
         graph.add_edge(start, end)
