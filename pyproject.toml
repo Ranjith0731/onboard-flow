@@ -1,6 +1,6 @@
 [project]
 name = "onboard-flow"
-version = "0.1.0"
+version = "0.2.0"
 description = "Maps a messy customer spreadsheet to a target system, with a person checking before anything loads"
 requires-python = ">=3.11"
 license = "MIT"
