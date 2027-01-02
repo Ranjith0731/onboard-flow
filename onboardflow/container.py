@@ -1,6 +1,7 @@
 """The one place where real classes are chosen and connected."""
 
 import sqlite3
+import weakref
 
 import httpx
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -31,5 +32,7 @@ def build_auth(settings: Settings) -> Auth:
 def build_onboarding(settings: Settings | None = None, target: TargetSystem | None = None) -> Onboarding:
     settings = settings or Settings()
     target = target or HttpTarget(httpx.Client(base_url=settings.target_url))
-    saver = SqliteSaver(sqlite3.connect(settings.runs_db, check_same_thread=False))
+    connection = sqlite3.connect(settings.runs_db, check_same_thread=False)
+    saver = SqliteSaver(connection)
+    weakref.finalize(saver, connection.close)
     return Onboarding(build_graph(target, saver), SqliteWorkQueue(Database(settings.runs_db)))

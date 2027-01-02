@@ -39,7 +39,7 @@ class Onboarding:
         try:
             # If an earlier load failed, carry on from the load step with the mapping already confirmed.
             failed_load = self._graph.get_state(self._config(run_id)).next == ("load",)
-            step = None if failed_load else Command(resume=mapping)
+            step: Command | None = None if failed_load else Command(resume=mapping)
             view = self._view(run_id, self._graph.invoke(step, self._config(run_id)))
         except Exception:
             self._queue.release(run_id)

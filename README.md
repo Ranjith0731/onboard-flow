@@ -6,7 +6,19 @@ Moves a customer's messy spreadsheet into a new system. It suggests which column
 
 **Built with:** Python, LangGraph, FastAPI, SQLite, React, TypeScript. No API key is needed.
 
-## Quick start
+## Quick start with Docker
+
+If you have [Docker](https://docs.docker.com/get-docker/), one command starts everything:
+
+```bash
+git clone https://github.com/Ranjith0731/onboard-flow
+cd onboard-flow
+docker compose up --build
+```
+
+Open http://localhost:8080. Stop with Ctrl+C. `docker compose down -v` also deletes the data.
+
+## Quick start without Docker
 
 You need [Python 3.11+](https://www.python.org/downloads/), [Node 22+](https://nodejs.org/) and Git. You will use three terminals.
 
@@ -108,7 +120,8 @@ curl localhost:8000/imports/<id>/mapping -H "authorization: Bearer $TOKEN" -H 'c
 
 ```bash
 ruff check .                      # code style
-pytest                            # backend tests
+mypy                              # types
+pytest --cov                      # backend tests and coverage
 cd web && npm test && npm run build
 ```
 

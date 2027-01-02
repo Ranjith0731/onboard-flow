@@ -52,7 +52,9 @@ def check_mapping(mapping: dict[str, str], columns: list[str]) -> None:
 
 def convert(rows: list[dict], mapping: dict[str, str]) -> tuple[list[dict], list[dict]]:
     """Returns clean records, and rejected rows with every reason. Row numbers match the spreadsheet."""
-    good, bad, seen = [], [], {}
+    good: list[dict] = []
+    bad: list[dict] = []
+    seen: dict[str, int] = {}
     for number, row in enumerate(rows, start=2):
         record, problems = {}, []
         for field, column in mapping.items():
