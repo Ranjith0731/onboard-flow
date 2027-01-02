@@ -18,6 +18,15 @@ docker compose up --build
 
 Open http://localhost:8080. Stop with Ctrl+C. `docker compose down -v` also deletes the data.
 
+**Port 8080 not available?** Windows sometimes reserves it. Pick another port, then open that one instead (here http://localhost:8090). In PowerShell:
+
+```powershell
+$env:WEB_PORT = "8090"
+docker compose up --build
+```
+
+On macOS or Linux: `WEB_PORT=8090 docker compose up --build`
+
 ## Quick start without Docker
 
 You need [Python 3.11+](https://www.python.org/downloads/), [Node 22+](https://nodejs.org/) and Git. You will use three terminals.
@@ -49,6 +58,12 @@ npm run dev
 ```
 
 Open http://localhost:5173.
+
+**Windows PowerShell blocks a script?** If activating `.venv` or running `npm` says that running scripts is disabled, run this once in that terminal and try again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
 ## Sign in
 

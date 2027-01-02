@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- CI job that runs the checks and starts the API on Windows, with Python 3.12 and Node 26
+- `WEB_PORT` setting for computers where port 8080 is not available, and Windows tips in the README
+
+### Removed
+- The generated `.coverage` file, which was committed by mistake
+
 ## 0.2.0 - 2027-01-02
 
 ### Added
