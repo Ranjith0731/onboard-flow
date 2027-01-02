@@ -48,15 +48,7 @@ Open http://localhost:5173.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  C[CSV file] --> S[Suggest mapping]
-  S --> P[Person checks]
-  P -- mapping cannot work --> P
-  P --> V[Clean and check rows]
-  V --> L[Load through REST API]
-  V --> B[Rejected rows with reasons]
-```
+![How OnboardFlow imports a file](docs/images/flow.svg)
 
 - **Suggests the mapping** by comparing column names and testing whether the values fit the field. Weak guesses are left blank for the person.
 - **Nothing loads without approval.** The run pauses and is saved, so it is still there after a restart.
